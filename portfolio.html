@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emily McGovern — Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --void: #150f26;
+  --void-2: #1e1638;
+  --panel: #241a3d;
+  --stone: #4a4062;
+  --stone-dark: #322845;
+  --parchment: #ecd9a4;
+  --parchment-dark: #d8c184;
+  --ink: #2b1d0e;
+  --gold: #f4c95d;
+  --gold-dim: #b98f2f;
+  --green: #5f9c6e;
+  --green-dark: #3f6b4a;
+  --red: #b7472a;
+  --mist: #a79bd1;
+  --font-display: 'Press Start 2P', monospace;
+  --font-body: 'VT323', monospace;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  background:var(--void);
+  color:var(--parchment);
+  font-family:var(--font-body);
+  font-size:20px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+h1,h2,h3, .pixel-font{ font-family:var(--font-display); line-height:1.6; }
+a{ color:inherit; }
+img,svg{ image-rendering:pixelated; }
+::selection{ background:var(--gold); color:var(--ink); }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ============================================================
+   STARFIELD (behind everything)
+   ============================================================ */
+.starfield{
+  position:fixed; inset:0; z-index:-2; background:var(--void);
+  overflow:hidden;
+}
+.starfield span{
+  position:absolute; width:2px; height:2px; background:var(--parchment);
+  animation:twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{ opacity:.15; }
+  50%{ opacity:1; }
+}
+
+/* ============================================================
+   PIXEL PANEL — reusable 8-bit bordered box
+   ============================================================ */
+.pixel-panel{
+  background:var(--panel);
+  border:4px solid var(--ink);
+  box-shadow:
+    0 0 0 4px var(--gold),
+    0 0 0 8px var(--ink),
+    6px 6px 0 8px rgba(0,0,0,.35);
+  border-radius:0;
+  position:relative;
+}
+.pixel-panel.parchment{
+  background:var(--parchment);
+  color:var(--ink);
+  box-shadow:
+    0 0 0 4px var(--stone-dark),
+    0 0 0 8px var(--ink),
+    6px 6px 0 8px rgba(0,0,0,.35);
+}
+
+.pixel-btn{
+  font-family:var(--font-display);
+  font-size:.75rem;
+  color:var(--ink);
+  background:var(--gold);
+  border:none;
+  box-shadow:
+    0 0 0 4px var(--ink),
+    4px 4px 0 4px rgba(0,0,0,.4);
+  padding:14px 20px;
+  cursor:pointer;
+  display:inline-block;
+  text-decoration:none;
+  transition:transform .1s ease;
+  image-rendering:pixelated;
+}
+.pixel-btn:hover{ background:var(--parchment); transform:translate(-2px,-2px); }
+.pixel-btn:active{ transform:translate(2px,2px); box-shadow:0 0 0 4px var(--ink),2px 2px 0 2px rgba(0,0,0,.4); }
+.pixel-btn:focus-visible{ outline:3px solid var(--red); outline-offset:3px; }
+.pixel-btn.green{ background:var(--green); color:var(--void); }
+.pixel-btn.green:hover{ background:#7fc98f; }
+
+section{ scroll-margin-top:90px; }
+
+.wrap{ max-width:1100px; margin:0 auto; padding:0 24px; }
+
+.eyebrow{
+  font-family:var(--font-display);
+  font-size:.65rem;
+  color:var(--gold);
+  letter-spacing:1px;
+  margin-bottom:12px;
+  display:block;
+}
+.section-title{
+  font-size:1.6rem;
+  color:var(--parchment);
+  margin:0 0 40px;
+  text-shadow:3px 3px 0 var(--ink);
+}
+.parchment .section-title, .on-parchment{ color:var(--ink); text-shadow:none; }
+
+/* scroll reveal */
+.reveal{ opacity:0; transform:translateY(28px); transition:opacity .6s ease, transform .6s ease; }
+.reveal.in-view{ opacity:1; transform:translateY(0); }
+
+/* ============================================================
+   NAV — castle gate bar
+   ============================================================ */
+#nav{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:var(--stone-dark);
+  border-bottom:4px solid var(--ink);
+  padding:14px 24px 24px;
+}
+#nav::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:-10px; height:10px;
+  background:repeating-linear-gradient(90deg, var(--stone-dark) 0 22px, transparent 22px 44px);
+}
+.nav-inner{
+  max-width:1100px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; flex-wrap:wrap;
+}
+.brand{
+  font-family:var(--font-display);
+  font-size:.85rem;
+  color:var(--gold);
+  text-decoration:none;
+  text-shadow:2px 2px 0 var(--ink);
+}
+.nav-links{ display:flex; gap:6px; list-style:none; margin:0; padding:0; flex-wrap:wrap; }
+.nav-links a{
+  font-family:var(--font-display);
+  font-size:.6rem;
+  text-decoration:none;
+  color:var(--parchment);
+  padding:10px 12px;
+  border:2px solid transparent;
+  position:relative;
+  transition:color .15s ease, border-color .15s ease;
+}
+.nav-links a:hover, .nav-links a:focus-visible{
+  color:var(--gold);
+  border-color:var(--gold);
+}
+.nav-toggle{ display:none; }
+
+@media (max-width: 760px){
+  .nav-links{
+    display:none;
+    width:100%;
+    flex-direction:column;
+    background:var(--stone-dark);
+    border:2px solid var(--ink);
+    padding:10px;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-toggle{
+    display:block; background:none; border:2px solid var(--gold); color:var(--gold);
+    font-family:var(--font-display); font-size:.7rem; padding:8px 10px; cursor:pointer;
+  }
+}
+
+/* ============================================================
+   QUEST LOG — sticky side tracker (desktop only)
+   ============================================================ */
+#quest-log{
+  position:fixed; right:18px; top:50%; transform:translateY(-50%);
+  z-index:40;
+  background:var(--panel);
+  border:3px solid var(--ink);
+  box-shadow:0 0 0 3px var(--gold), 4px 4px 0 4px rgba(0,0,0,.4);
+  padding:14px 16px;
+  width:170px;
+}
+#quest-log h4{
+  font-family:var(--font-display); font-size:.55rem; color:var(--gold);
+  margin:0 0 10px;
+}
+#quest-log ul{ list-style:none; margin:0; padding:0; }
+#quest-log li{
+  font-size:.9rem;
+  display:flex; align-items:center; gap:8px;
+  padding:4px 0;
+  color:var(--mist);
+}
+#quest-log li .box{
+  width:12px; height:12px; border:2px solid var(--mist); flex:none;
+}
+#quest-log li.done{ color:var(--parchment); }
+#quest-log li.done .box{ background:var(--green); border-color:var(--green-dark); }
+#quest-log li.active{ color:var(--gold); }
+
+@media (max-width: 1000px){
+  #quest-log{ display:none; }
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero{
+  min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  padding:140px 24px 80px;
+  background:
+    radial-gradient(ellipse at 50% 15%, #2a2050 0%, transparent 60%),
+    linear-gradient(180deg, var(--void) 0%, var(--void-2) 60%, #120c22 100%);
+  overflow:hidden;
+  text-align:center;
+}
+.moon{
+  position:absolute; top:70px; left:50%; transform:translateX(-50%);
+  width:70px; height:70px; border-radius:50%;
+  background:var(--parchment);
+  box-shadow:0 0 40px 10px rgba(244,201,93,.25);
+}
+.castle-silhouette{
+  position:absolute; bottom:0; left:0; width:100%;
+  fill:#0f0a1e;
+}
+.hero-content{ position:relative; z-index:2; max-width:720px; }
+.hero-title{
+  font-size:clamp(1.4rem, 5vw, 2.6rem);
+  color:var(--gold);
+  text-shadow:4px 4px 0 var(--ink);
+  margin:0 0 10px;
+  letter-spacing:1px;
+}
+.hero-subtitle{
+  font-size:1.5rem;
+  color:var(--parchment);
+  min-height:2.4em;
+  border-right:2px solid var(--gold);
+  white-space:nowrap;
+  overflow:hidden;
+  display:inline-block;
+  animation:blink-caret .8s step-end infinite;
+}
+@keyframes blink-caret{ 50%{ border-color:transparent; } }
+
+.dragon-scene{ position:relative; width:260px; height:170px; margin:20px auto 30px; }
+.dragon-scene svg{ position:absolute; inset:0; width:100%; height:100%; }
+#wing-back, #wing-front{ transform-origin: 150px 70px; animation:flap 1.1s ease-in-out infinite; }
+#wing-front{ animation-delay:.05s; }
+@keyframes flap{
+  0%,100%{ transform:rotate(0deg); }
+  50%{ transform:rotate(-18deg); }
+}
+.flame{
+  transform-origin:left center;
+  animation:flame-flicker 0.5s ease-in-out infinite alternate;
+}
+@keyframes flame-flicker{
+  0%{ transform:scaleX(.85) scaleY(.9); opacity:.85; }
+  100%{ transform:scaleX(1.15) scaleY(1.05); opacity:1; }
+}
+.spark{
+  animation:spark-fly 1.3s linear infinite;
+}
+@keyframes spark-fly{
+  0%{ transform:translateX(0) scale(1); opacity:1; }
+  100%{ transform:translateX(46px) scale(.2); opacity:0; }
+}
+
+.hero-cta{ margin-top:20px; }
+
+/* ============================================================
+   SKILLS — the armory
+   ============================================================ */
+#skills{
+  padding:100px 0;
+  background:var(--void-2);
+  border-top:4px solid var(--stone);
+  border-bottom:4px solid var(--stone);
+}
+.skill-groups{ display:grid; gap:36px; }
+.skill-group h3{
+  font-size:.85rem; color:var(--green); margin-bottom:16px;
+  text-shadow:2px 2px 0 var(--ink);
+}
+.skill-grid{ display:flex; flex-wrap:wrap; gap:12px; }
+.skill-chip{
+  background:var(--panel);
+  border:2px solid var(--ink);
+  box-shadow:0 0 0 2px var(--gold-dim), 3px 3px 0 3px rgba(0,0,0,.35);
+  padding:10px 14px;
+  font-size:1rem;
+  color:var(--parchment);
+  transition:transform .15s ease, box-shadow .15s ease;
+  cursor:default;
+}
+.skill-chip:hover{
+  transform:translateY(-4px);
+  box-shadow:0 0 0 2px var(--gold), 3px 8px 0 3px rgba(0,0,0,.35);
+  color:var(--gold);
+}
+
+/* ============================================================
+   PROJECTS — the quest board
+   ============================================================ */
+#projects{ padding:100px 0; background:var(--void); }
+.quest-grid{
+  display:grid; gap:28px;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+}
+.quest-card{
+  padding:22px;
+  display:flex; flex-direction:column; gap:12px;
+  transition:transform .15s ease;
+}
+.quest-card:hover{ transform:translateY(-6px); }
+.quest-card .quest-tag{
+  font-family:var(--font-display); font-size:.55rem; color:var(--red);
+}
+.quest-card h3{ font-size:1.1rem; margin:0; color:var(--gold); }
+.quest-card p{ margin:0; color:var(--parchment); flex:1; font-size:1.05rem; }
+.tech-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.tech-pill{
+  font-size:.8rem; padding:3px 8px; border:1px solid var(--green);
+  color:var(--green);
+}
+.quest-card .pixel-btn{ align-self:flex-start; }
+
+/* ============================================================
+   COURSES / CERTIFICATES — the library
+   ============================================================ */
+#courses{
+  padding:100px 0;
+  background:var(--parchment);
+  color:var(--ink);
+  border-top:4px solid var(--stone);
+  border-bottom:4px solid var(--stone);
+}
+.library-grid{ display:grid; gap:40px; grid-template-columns:1fr 1fr; }
+@media (max-width:760px){ .library-grid{ grid-template-columns:1fr; } }
+.scroll-item{
+  border-left:4px solid var(--stone-dark);
+  padding:8px 0 8px 16px;
+  margin-bottom:16px;
+}
+.scroll-item h4{ margin:0 0 4px; font-size:1.2rem; }
+.scroll-item p{ margin:0; font-size:1rem; color:var(--stone-dark); }
+
+/* ============================================================
+   EXPERIENCE — the guild hall (leveling timeline)
+   ============================================================ */
+#experience{ padding:100px 0; background:var(--void-2); }
+.timeline{ display:flex; flex-direction:column; gap:36px; }
+.level-card{ padding:22px; }
+.level-head{
+  display:flex; justify-content:space-between; align-items:baseline;
+  flex-wrap:wrap; gap:8px; margin-bottom:8px;
+}
+.level-head h3{ margin:0; font-size:1.15rem; color:var(--gold); }
+.level-tag{ font-family:var(--font-display); font-size:.6rem; color:var(--green); }
+.level-meta{ font-size:1rem; color:var(--mist); margin:0 0 12px; }
+.xp-bar{
+  height:14px; background:var(--void); border:2px solid var(--ink);
+  margin-bottom:14px; overflow:hidden;
+}
+.xp-fill{
+  height:100%; width:0%; background:linear-gradient(90deg, var(--green-dark), var(--green));
+  transition:width 1.4s ease;
+}
+.level-card ul{ margin:0; padding-left:20px; }
+.level-card li{ margin-bottom:6px; font-size:1.05rem; }
+
+/* ============================================================
+   CONTACT — send a raven
+   ============================================================ */
+#contact{ padding:100px 0 140px; background:var(--void); }
+.contact-wrap{ display:grid; gap:40px; grid-template-columns:1fr 1fr; align-items:start; }
+@media (max-width:760px){ .contact-wrap{ grid-template-columns:1fr; } }
+.contact-form{ padding:30px; }
+.field{ margin-bottom:20px; }
+.field label{
+  display:block; font-family:var(--font-display); font-size:.6rem;
+  color:var(--gold); margin-bottom:8px;
+}
+.field input, .field textarea{
+  width:100%; background:var(--void); color:var(--parchment);
+  border:2px solid var(--ink); box-shadow:0 0 0 2px var(--gold-dim);
+  padding:10px; font-family:var(--font-body); font-size:1.1rem;
+}
+.field textarea{ min-height:120px; resize:vertical; }
+.field input:focus, .field textarea:focus{
+  outline:none; box-shadow:0 0 0 2px var(--gold);
+}
+#form-status{ margin-top:14px; font-size:1.05rem; min-height:1.5em; }
+#form-status.ok{ color:var(--green); }
+#form-status.err{ color:var(--red); }
+
+.raven-note{ padding:24px; }
+.raven-note h3{ margin-top:0; color:var(--gold); font-size:1.1rem; }
+.raven-note p{ margin:0 0 10px; }
+.raven-note a{ color:var(--green); text-decoration:underline; }
+
+footer{
+  text-align:center; padding:30px; font-size:.9rem; color:var(--mist);
+  background:var(--stone-dark); border-top:4px solid var(--ink);
+}
+</style>
+</head>
+<body>
+
+<div class="starfield" id="starfield" aria-hidden="true"></div>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="brand">EMILY McGOVERN</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰ MENU</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#skills">Armory</a></li>
+      <li><a href="#projects">Quests</a></li>
+      <li><a href="#courses">Library</a></li>
+      <li><a href="#experience">Guild Hall</a></li>
+      <li><a href="#contact">Send Raven</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============================================================
+     QUEST LOG
+     ============================================================ -->
+<aside id="quest-log">
+  <h4>QUEST LOG</h4>
+  <ul>
+    <li data-target="hero"><span class="box"></span>The Legend</li>
+    <li data-target="skills"><span class="box"></span>The Armory</li>
+    <li data-target="projects"><span class="box"></span>The Quests</li>
+    <li data-target="courses"><span class="box"></span>The Library</li>
+    <li data-target="experience"><span class="box"></span>The Guild Hall</li>
+    <li data-target="contact"><span class="box"></span>Send a Raven</li>
+  </ul>
+</aside>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<header id="hero">
+  <div class="moon" aria-hidden="true"></div>
+  <svg class="castle-silhouette" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="90" width="1200" height="70"/>
+    <rect x="60" y="60" width="30" height="30"/>
+    <rect x="60" y="40" width="30" height="20"/>
+    <rect x="150" y="70" width="60" height="20"/>
+    <rect x="160" y="30" width="14" height="40"/>
+    <rect x="196" y="30" width="14" height="40"/>
+    <rect x="850" y="70" width="60" height="20"/>
+    <rect x="860" y="20" width="14" height="50"/>
+    <rect x="896" y="20" width="14" height="50"/>
+    <rect x="1000" y="55" width="26" height="35"/>
+    <rect x="1000" y="35" width="26" height="18"/>
+    <rect x="450" y="75" width="300" height="15"/>
+    <rect x="470" y="45" width="20" height="30"/>
+    <rect x="700" y="45" width="20" height="30"/>
+    <rect x="560" y="15" width="80" height="60"/>
+    <rect x="580" y="0" width="16" height="15"/>
+    <rect x="612" y="0" width="16" height="15"/>
+  </svg>
+
+  <div class="hero-content">
+    <span class="eyebrow pixel-font">SOFTWARE ENGINEER · LEVEL: STUDENT</span>
+    <h1 class="hero-title">EMILY McGOVERN</h1>
+    <p class="hero-subtitle" id="typewriter"></p>
+
+    <div class="dragon-scene" aria-hidden="true">
+      <svg viewBox="0 0 260 170" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- back wing -->
+        <g id="wing-back">
+          <rect x="150" y="30" width="10" height="10" fill="#3f6b4a"/>
+          <rect x="140" y="40" width="20" height="10" fill="#3f6b4a"/>
+          <rect x="130" y="50" width="30" height="10" fill="#3f6b4a"/>
+          <rect x="120" y="60" width="40" height="10" fill="#3f6b4a"/>
+        </g>
+        <!-- tail -->
+        <rect x="30" y="110" width="20" height="10" fill="#5f9c6e"/>
+        <rect x="20" y="120" width="20" height="10" fill="#5f9c6e"/>
+        <rect x="10" y="120" width="10" height="10" fill="#3f6b4a"/>
+        <!-- body -->
+        <rect x="50" y="90" width="80" height="30" fill="#5f9c6e"/>
+        <rect x="50" y="120" width="80" height="10" fill="#3f6b4a"/>
+        <rect x="60" y="80" width="60" height="10" fill="#5f9c6e"/>
+        <!-- legs -->
+        <rect x="60" y="130" width="10" height="15" fill="#3f6b4a"/>
+        <rect x="100" y="130" width="10" height="15" fill="#3f6b4a"/>
+        <!-- head -->
+        <rect x="130" y="70" width="40" height="30" fill="#5f9c6e"/>
+        <rect x="170" y="80" width="20" height="14" fill="#5f9c6e"/>
+        <rect x="150" y="60" width="10" height="10" fill="#3f6b4a"/>
+        <rect x="165" y="60" width="10" height="10" fill="#3f6b4a"/>
+        <rect x="178" y="86" width="6" height="6" fill="#b7472a"/>
+        <!-- front wing -->
+        <g id="wing-front">
+          <rect x="145" y="45" width="10" height="10" fill="#7fc98f"/>
+          <rect x="135" y="55" width="20" height="10" fill="#7fc98f"/>
+          <rect x="125" y="65" width="30" height="10" fill="#7fc98f"/>
+          <rect x="115" y="75" width="40" height="10" fill="#7fc98f"/>
+        </g>
+        <!-- fire breath -->
+        <g class="flame">
+          <ellipse class="spark" cx="196" cy="90" rx="8" ry="5" fill="#f4c95d"/>
+          <ellipse class="spark" cx="196" cy="90" rx="8" ry="5" fill="#b7472a" style="animation-delay:.4s"/>
+          <ellipse class="spark" cx="196" cy="90" rx="8" ry="5" fill="#f4c95d" style="animation-delay:.8s"/>
+        </g>
+      </svg>
+    </div>
+
+    <a href="#skills" class="pixel-btn hero-cta">▶ BEGIN QUEST</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     SKILLS
+     ============================================================ -->
+<section id="skills">
+  <div class="wrap reveal">
+    <span class="eyebrow">LEVEL 1</span>
+    <h2 class="section-title">The Armory</h2>
+    <div class="skill-groups" id="skillGroups"><!-- rendered by JS --></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PROJECTS
+     ============================================================ -->
+<section id="projects">
+  <div class="wrap reveal">
+    <span class="eyebrow">LEVEL 2</span>
+    <h2 class="section-title">The Quest Board</h2>
+    <div class="quest-grid" id="questGrid"><!-- rendered by JS --></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     COURSES / CERTIFICATES
+     ============================================================ -->
+<section id="courses">
+  <div class="wrap reveal">
+    <span class="eyebrow on-parchment">LEVEL 3</span>
+    <h2 class="section-title on-parchment">The Library</h2>
+    <div class="library-grid">
+      <div>
+        <h3 class="on-parchment" style="font-size:1rem;margin-bottom:16px;">Courses</h3>
+        <div id="courseList"><!-- rendered by JS --></div>
+      </div>
+      <div>
+        <h3 class="on-parchment" style="font-size:1rem;margin-bottom:16px;">Certificates</h3>
+        <div id="certList"><!-- rendered by JS --></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EXPERIENCE
+     ============================================================ -->
+<section id="experience">
+  <div class="wrap reveal">
+    <span class="eyebrow">LEVEL 4</span>
+    <h2 class="section-title">The Guild Hall</h2>
+    <div class="timeline" id="timeline"><!-- rendered by JS --></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact">
+  <div class="wrap reveal">
+    <span class="eyebrow">FINAL QUEST</span>
+    <h2 class="section-title">Send a Raven</h2>
+    <div class="contact-wrap">
+      <form class="pixel-panel contact-form" id="contactForm">
+        <div class="field">
+          <label for="name">YOUR NAME</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div class="field">
+          <label for="email">YOUR EMAIL</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="field">
+          <label for="message">MESSAGE</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button type="submit" class="pixel-btn green" id="sendBtn">🐦 SEND RAVEN</button>
+        <div id="form-status"></div>
+      </form>
+      <div class="pixel-panel parchment raven-note">
+        <h3 class="on-parchment">Reach the kingdom directly</h3>
+        <p class="on-parchment">Prefer a scroll of your own? Send it straight to:</p>
+        <p><a href="mailto:101mcgoverne@gmail.com">101mcgoverne@gmail.com</a></p>
+        <p class="on-parchment">Or find my banners flying at:</p>
+        <p><a href="https://github.com/McgovernEmily" target="_blank" rel="noopener">GitHub</a></p>
+        <p><a href="https://www.linkedin.com/in/emily-irene-mcgovern/" target="_blank" rel="noopener">LinkedIn</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Forged in pixels &amp; parchment · © <span id="year"></span> Emily McGovern
+</footer>
+
+<script>
+/* ============================================================
+   CONTENT DATA — edit these arrays to add more entries.
+   Nothing below this block needs to change when you add items.
+   ============================================================ */
+
+const SKILLS = [
+  {
+    category: "Languages",
+    items: ["Python", "HTML", "CSS", "JavaScript", "Kotlin", "C#", "C", "R", "XML"]
+  },
+  {
+    category: "Tools",
+    items: ["Visual Studio Code", "Android Studio", "Git", "RStudio", "Microsoft Office", "Firebase", "AWS"]
+  },
+  {
+    category: "Soft Skills",
+    items: ["Problem-Solving", "Team Leadership", "Adaptability", "Reliability", "Time Management"]
+  }
+  // To add a new group:
+  // { category: "New Category", items: ["Skill A", "Skill B"] }
+];
+
+const PROJECTS = [
+  {
+    title: "Chef-Kitchen",
+    dates: "Jun 2026 – Present",
+    description: "A web app with a library of recipes users can sort and rate, plan meals from, and build grocery lists — including a budget-friendly meal plan generator based on a user-set budget.",
+    tech: ["JavaScript", "HTML", "CSS", "APIs"],
+    link: "https://github.com/McgovernEmily/Chef-Kitchen"
+  },
+  {
+    title: "IronPulse: Gym Social Media WebApp",
+    dates: "Mar 2026 – Present",
+    description: "A social media web app for lifters to connect, post personal records, earn badges, and get workout advice from the community.",
+    tech: ["Express.js", "Node.js", "HTML", "CSS", "JavaScript"],
+    link: "https://github.com/McgovernEmily/gym_socialmedia_webapp"
+  },
+  {
+    title: "Wizard Game",
+    dates: "Mar 2026 – Present",
+    description: "A 2D side-scrolling action game built in Godot. Players control a wizard who moves, jumps, and casts fire spells to clear levels, defeat monsters, and collect coins.",
+    tech: ["Godot", "GDScript"],
+    link: "https://github.com/McgovernEmily/2dwizardgame"
+  },
+  {
+    title: "Macro Calculator",
+    dates: "Feb 2026 – Present",
+    description: "Calculates protein, fat, carb, and calorie targets from a user's height, weight, age, activity level, and gender, then tracks daily progress on a calendar with logged meals.",
+    tech: ["Kotlin", "Android Studio", "Firebase", "XML"],
+    link: "https://github.com/McgovernEmily/macro_calculator"
+  },
+  {
+    title: "CLMTE.exe",
+    dates: "Present",
+    description: "An Android app for managing every aspect of vehicle ownership: vehicle lookup, maintenance and service history tracking, and an AI assistant for roadside and maintenance questions.",
+    tech: ["Kotlin", "Jetpack Compose", "Android Studio", "Firebase", "Gradle"],
+    link: "https://github.com/McgovernEmily/CLMTE.exe"
+  }
+  // To add a new project, copy this block and fill it in:
+  // {
+  //   title: "Project Name",
+  //   dates: "Month Year – Month Year",
+  //   description: "What it does.",
+  //   tech: ["Tech1", "Tech2"],
+  //   link: "https://github.com/yourname/repo"
+  // }
+];
+
+const COURSES = [
+  { name: "Algorithm Design", org: "Brigham Young University - Idaho" },
+  { name: "Quality Assurance", org: "Brigham Young University - Idaho" },
+  { name: "Requirement Elicitation", org: "Brigham Young University - Idaho" },
+  { name: "Software Testing", org: "Brigham Young University - Idaho" }
+  // To add a course: { name: "Course Name", org: "Institution" }
+];
+
+const CERTIFICATES = [
+  { name: "Excel Purple Belt (Level 3)", org: "Learned Excel" },
+  { name: "Career Success Certificate (Silver)", org: "BYU-Idaho Career Center — informational interviews, resume writing, professionalism" }
+  // To add a certificate: { name: "Certificate Name", org: "Description" }
+];
+
+const EXPERIENCE = [
+  {
+    role: "Disney College Program Internship: Operations",
+    org: "Walt Disney World",
+    location: "Orlando, Florida",
+    dates: "Mar 2025 – Aug 2025",
+    xp: 90,
+    bullets: [
+      "Operated ride systems while ensuring guest safety through strict operational procedures in a high-volume environment, helping thousands of guests daily",
+      "Responded calmly and professionally to guest concerns, emergencies, and situations",
+      "Collaborated with a group of 8 to load/unload guests safely from the ride, reducing wait times"
+    ]
+  },
+  {
+    role: "Child and Youth Program Assistant",
+    org: "US Military Child Development Center",
+    location: "Vicenza, Italy",
+    dates: "Aug 2022 – Dec 2024, Sept 2025 – Dec 2025",
+    xp: 100,
+    bullets: [
+      "Designed and led engaging lessons for up to 8 infants ranging from 4 to 18 months old, adapting to diverse learning styles",
+      "Managed and resolved conflicts among children, fostering a positive learning environment",
+      "Provided emotional support to families, assisting children during parental deployment"
+    ]
+  },
+  {
+    role: "Front of House Team Member",
+    org: "Chick-fil-A",
+    location: "Lacey, Washington",
+    dates: "Oct 2020 – Jul 2021",
+    xp: 75,
+    bullets: [
+      "Processed 100+ customer orders daily, ensuring accuracy and satisfaction",
+      "Trained and guided team members in efficiency and customer service best practices",
+      "Assisted in closing duties 5 days per week, demonstrating reliability and teamwork"
+    ]
+  }
+  // To add a job, copy this block:
+  // {
+  //   role: "Job Title", org: "Company", location: "City, State",
+  //   dates: "Month Year – Month Year", xp: 80,
+  //   bullets: ["Did this", "Did that"]
+  // }
+];
+
+/* ============================================================
+   RENDERERS
+   ============================================================ */
+function el(html){
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+function renderSkills(){
+  const wrap = document.getElementById('skillGroups');
+  SKILLS.forEach(group => {
+    const g = el(`<div class="skill-group"><h3>${group.category}</h3><div class="skill-grid"></div></div>`);
+    const grid = g.querySelector('.skill-grid');
+    group.items.forEach(item => grid.appendChild(el(`<span class="skill-chip">${item}</span>`)));
+    wrap.appendChild(g);
+  });
+}
+
+function renderProjects(){
+  const wrap = document.getElementById('questGrid');
+  PROJECTS.forEach(p => {
+    const card = el(`
+      <div class="pixel-panel quest-card">
+        <span class="quest-tag">◆ QUEST · ${p.dates}</span>
+        <h3>${p.title}</h3>
+        <p>${p.description}</p>
+        <div class="tech-row">${p.tech.map(t=>`<span class="tech-pill">${t}</span>`).join('')}</div>
+        <a class="pixel-btn" href="${p.link}" target="_blank" rel="noopener">VIEW QUEST</a>
+      </div>
+    `);
+    wrap.appendChild(card);
+  });
+}
+
+function renderLibrary(){
+  const courseWrap = document.getElementById('courseList');
+  COURSES.forEach(c => {
+    courseWrap.appendChild(el(`<div class="scroll-item"><h4>${c.name}</h4><p>${c.org}</p></div>`));
+  });
+  const certWrap = document.getElementById('certList');
+  CERTIFICATES.forEach(c => {
+    certWrap.appendChild(el(`<div class="scroll-item"><h4>${c.name}</h4><p>${c.org}</p></div>`));
+  });
+}
+
+function renderExperience(){
+  const wrap = document.getElementById('timeline');
+  EXPERIENCE.forEach((job, i) => {
+    const card = el(`
+      <div class="pixel-panel level-card">
+        <div class="level-head">
+          <h3>${job.role}</h3>
+          <span class="level-tag">LEVEL ${i+1}</span>
+        </div>
+        <p class="level-meta">${job.org} — ${job.location} · ${job.dates}</p>
+        <div class="xp-bar"><div class="xp-fill" data-xp="${job.xp}"></div></div>
+        <ul>${job.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+      </div>
+    `);
+    wrap.appendChild(card);
+  });
+}
+
+/* ============================================================
+   STARFIELD GENERATION
+   ============================================================ */
+function renderStars(){
+  const field = document.getElementById('starfield');
+  const count = 90;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('span');
+    s.style.top = Math.random()*100 + '%';
+    s.style.left = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    s.style.opacity = (0.3 + Math.random()*0.7).toFixed(2);
+    field.appendChild(s);
+  }
+}
+
+/* ============================================================
+   TYPEWRITER
+   ============================================================ */
+function typewriter(){
+  const text = "Software Engineering Student · Builder of Games & Apps";
+  const target = document.getElementById('typewriter');
+  let i = 0;
+  function tick(){
+    if(i <= text.length){
+      target.textContent = text.slice(0, i);
+      i++;
+      setTimeout(tick, 45);
+    }
+  }
+  tick();
+}
+
+/* ============================================================
+   SCROLL REVEAL + QUEST LOG TRACKING
+   ============================================================ */
+function setupScrollEffects(){
+  const reveals = document.querySelectorAll('.reveal');
+  const xpBars = document.querySelectorAll('.xp-fill');
+  const questItems = document.querySelectorAll('#quest-log li');
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        if(entry.target.id === 'experience' || entry.target.contains(document.getElementById('timeline'))){
+          xpBars.forEach(bar => { bar.style.width = bar.dataset.xp + '%'; });
+        }
+      }
+    });
+  }, { threshold: 0.2 });
+  reveals.forEach(r => revealObserver.observe(r));
+
+  const sections = document.querySelectorAll('main section, #hero');
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.id;
+      const li = document.querySelector(`#quest-log li[data-target="${id}"]`);
+      if(!li) return;
+      if(entry.isIntersecting){
+        questItems.forEach(q => q.classList.remove('active'));
+        li.classList.add('active');
+        li.classList.add('done');
+        // mark all previous as done
+        let node = li.previousElementSibling;
+        while(node){ node.classList.add('done'); node = node.previousElementSibling; }
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => navObserver.observe(s));
+}
+
+/* ============================================================
+   NAV TOGGLE (mobile)
+   ============================================================ */
+function setupNav(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => links.classList.toggle('open'));
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+}
+
+/* ============================================================
+   CONTACT FORM — Formspree submission
+   ------------------------------------------------------------
+   SETUP (one-time, ~2 minutes):
+   1. Go to https://formspree.io and sign up free with
+      101mcgoverne@gmail.com
+   2. Create a new form. Formspree gives you an endpoint like:
+      https://formspree.io/f/abcdwxyz
+   3. Paste that endpoint below, replacing YOUR_FORM_ID.
+   4. Formspree will send you a confirmation email the first
+      time the form is submitted — click the link in it once
+      to activate the form. After that, every submission lands
+      straight in your inbox.
+   ============================================================ */
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeeyzpbe";
+
+function setupContactForm(){
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('form-status');
+  const btn = document.getElementById('sendBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if(FORMSPREE_ENDPOINT.includes("YOUR_FORM_ID")){
+      status.textContent = "⚠ Form not connected yet — add your Formspree endpoint in the code (see comments near FORMSPREE_ENDPOINT).";
+      status.className = "err";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "SENDING...";
+    status.textContent = "";
+    status.className = "";
+
+    try{
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      });
+
+      if(res.ok){
+        status.textContent = "🐦 Your raven has taken flight! I'll write back soon.";
+        status.className = "ok";
+        form.reset();
+      } else {
+        status.textContent = "⚠ The raven got lost. Please try again or email me directly.";
+        status.className = "err";
+      }
+    } catch(err){
+      status.textContent = "⚠ The raven got lost. Please try again or email me directly.";
+      status.className = "err";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🐦 SEND RAVEN";
+    }
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.getElementById('year').textContent = new Date().getFullYear();
+renderStars();
+renderSkills();
+renderProjects();
+renderLibrary();
+renderExperience();
+typewriter();
+setupScrollEffects();
+setupNav();
+setupContactForm();
+</script>
+</body>
+</html>
